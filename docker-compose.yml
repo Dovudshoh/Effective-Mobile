@@ -13,7 +13,6 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      # Этот пункт заставит Postgres выполнить наш SQL при первом запуске:
       - ./migrations:/docker-entrypoint-initdb.d
 
   app:

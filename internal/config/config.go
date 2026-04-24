@@ -23,8 +23,6 @@ type Config struct {
 func MustLoad() *Config {
 	var cfg Config
 
-	// Читаем файл config.yaml. 
-	// Если его нет или в нем ошибки — программа завершится с логом.
 	if err := cleanenv.ReadConfig("config.yaml", &cfg); err != nil {
 		log.Fatalf("Ошибка чтения конфигурации: %s", err)
 	}

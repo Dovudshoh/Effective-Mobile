@@ -12,15 +12,13 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/Dovudshoh/Effective-Mobile/internal/config"
-	"github.com/Dovudshoh/Effective-Mobile/internal/handler" // Добавили
+	"github.com/Dovudshoh/Effective-Mobile/internal/handler"
 	"github.com/Dovudshoh/Effective-Mobile/internal/repository"
 )
 
 func main() {
-	// 1. Загружаем конфигурацию
 	cfg := config.MustLoad()
 
-	// 2. Подключаемся к базе данных
 	db, err := repository.NewPostgresDB(
 		cfg.DB.Host,
 		cfg.DB.Port,
@@ -35,18 +33,14 @@ func main() {
 	defer db.Close()
 	log.Printf("Успешное подключение к БД: %s", cfg.DB.Name)
 
-	// --- Инициализируем логику (слои) ---
 	repo := repository.NewSubscriptionRepo(db)
 	h := handler.NewHandler(repo)
 
-	// 3. Инициализируем роутер Gin
 	router := gin.Default()
 
-	// --- Регистрируем маршруты ---
-	router.POST("/subscriptions", h.CreateSubscription) // Пункт 1 ТЗ
-	router.GET("/subscriptions/total", h.GetTotalCost)  // Пункт 2 ТЗ
+	router.POST("/subscriptions", h.CreateSubscription)
+	router.GET("/subscriptions/total", h.GetTotalCost) 
 
-	// 5. Настройка и запуск HTTP-сервера
 	srv := &http.Server{
 		Addr:    ":" + cfg.App.Port,
 		Handler: router,
@@ -59,7 +53,6 @@ func main() {
 		}
 	}()
 
-	// 5. Graceful Shutdown
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
