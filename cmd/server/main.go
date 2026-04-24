@@ -11,9 +11,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"effective-mobile-test/internal/config"
-	"effective-mobile-test/internal/handler" // Добавили
-	"effective-mobile-test/internal/repository"
+	"github.com/Dovudshoh/Effective-Mobile/internal/config"
+	"github.com/Dovudshoh/Effective-Mobile/internal/handler" // Добавили
+	"github.com/Dovudshoh/Effective-Mobile/internal/repository"
 )
 
 func main() {
@@ -35,7 +35,7 @@ func main() {
 	defer db.Close()
 	log.Printf("Успешное подключение к БД: %s", cfg.DB.Name)
 
-		// --- Инициализируем логику (слои) ---
+	// --- Инициализируем логику (слои) ---
 	repo := repository.NewSubscriptionRepo(db)
 	h := handler.NewHandler(repo)
 

@@ -3,8 +3,8 @@ package handler
 import (
 	"net/http"
 
-	"effective-mobile-test/internal/model"
-	"effective-mobile-test/internal/repository"
+	"github.com/Dovudshoh/Effective-Mobile/internal/model"
+	"github.com/Dovudshoh/Effective-Mobile/internal/repository"
 
 	"github.com/gin-gonic/gin"
 )
@@ -57,4 +57,3 @@ func (h *Handler) GetTotalCost(c *gin.Context) {
 
 	c.JSON(200, gin.H{"total_cost": total})
 }
-

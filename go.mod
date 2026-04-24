@@ -1,4 +1,4 @@
-module effective-mobile-test
+module github.com/Dovudshoh/Effective-Mobile
 
 go 1.25.1
 

@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"effective-mobile-test/internal/model"
+	"github.com/Dovudshoh/Effective-Mobile/internal/model"
 
 	"github.com/jmoiron/sqlx"
 )
