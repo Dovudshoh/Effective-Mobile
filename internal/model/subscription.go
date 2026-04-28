@@ -1,22 +1,27 @@
 package model
 
-import (
-	"github.com/google/uuid"
-)
-
+import "github.com/google/uuid"
 
 type Subscription struct {
-	ID          uuid.UUID `json:"id" db:"id"`
+	ID          uuid.UUID `json:"id"           db:"id"`
 	ServiceName string    `json:"service_name" db:"service_name" binding:"required"`
-	Price       int       `json:"price" db:"price" binding:"required"`
-	UserID      uuid.UUID `json:"user_id" db:"user_id" binding:"required"`
-	StartDate   string    `json:"start_date" db:"start_date" binding:"required"` // Формат "MM-YYYY"
+	Price       int       `json:"price"        db:"price"        binding:"required"`
+	UserID      uuid.UUID `json:"user_id"      db:"user_id"      binding:"required"`
+	StartDate   string    `json:"start_date"   db:"start_date"   binding:"required"` // MM-YYYY
 	EndDate     *string   `json:"end_date,omitempty" db:"end_date"`
 }
 
-type TotalCostRequest struct {
-	UserID      uuid.UUID `json:"user_id"`
-	ServiceName string    `json:"service_name"`
-	StartDate   string    `json:"start_date"`
-	EndDate     string    `json:"end_date"`
+type UpdateSubscriptionInput struct {
+	ServiceName *string `json:"service_name"`
+	Price       *int    `json:"price"`
+	UserID      *string `json:"user_id"`
+	StartDate   *string `json:"start_date"`
+	EndDate     *string `json:"end_date"`
+}
+
+type TotalCostFilter struct {
+	UserID      string // опциональный
+	ServiceName string // опциональный
+	StartDate   string // обязательный
+	EndDate     string // обязательный
 }

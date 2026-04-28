@@ -2,21 +2,26 @@ package main
 
 import (
 	"context"
-	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
-	"github.com/gin-gonic/gin"
-
+	_ "github.com/Dovudshoh/Effective-Mobile/docs" // swagger docs
 	"github.com/Dovudshoh/Effective-Mobile/internal/config"
 	"github.com/Dovudshoh/Effective-Mobile/internal/handler"
 	"github.com/Dovudshoh/Effective-Mobile/internal/repository"
+	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+	"go.uber.org/zap"
 )
 
 func main() {
+	logger, _ := zap.NewProduction()
+	defer logger.Sync()
+
 	cfg := config.MustLoad()
 
 	db, err := repository.NewPostgresDB(
@@ -28,18 +33,26 @@ func main() {
 		cfg.DB.SSLMode,
 	)
 	if err != nil {
-		log.Fatalf("Критическая ошибка: не удалось подключиться к БД: %s", err)
+		logger.Fatal("Не удалось подключиться к БД", zap.Error(err))
 	}
 	defer db.Close()
-	log.Printf("Успешное подключение к БД: %s", cfg.DB.Name)
+	logger.Info("Успешное подключение к БД", zap.String("db", cfg.DB.Name))
 
 	repo := repository.NewSubscriptionRepo(db)
-	h := handler.NewHandler(repo)
+	h := handler.NewHandler(repo, logger)
 
 	router := gin.Default()
 
+	// Swagger UI
+	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
+	// CRUDL маршруты
 	router.POST("/subscriptions", h.CreateSubscription)
-	router.GET("/subscriptions/total", h.GetTotalCost) 
+	router.GET("/subscriptions", h.ListSubscriptions)
+	router.GET("/subscriptions/total", h.GetTotalCost)
+	router.GET("/subscriptions/:id", h.GetSubscription)
+	router.PUT("/subscriptions/:id", h.UpdateSubscription)
+	router.DELETE("/subscriptions/:id", h.DeleteSubscription)
 
 	srv := &http.Server{
 		Addr:    ":" + cfg.App.Port,
@@ -47,9 +60,9 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("Сервер запущен на порту %s", cfg.App.Port)
+		logger.Info("Сервер запущен", zap.String("port", cfg.App.Port))
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("Ошибка сервера: %s", err)
+			logger.Fatal("Ошибка сервера", zap.Error(err))
 		}
 	}()
 
@@ -57,14 +70,12 @@ func main() {
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
 
-	log.Println("Начинаем процесс завершения работы...")
-
+	logger.Info("Начинаем graceful shutdown...")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
-		log.Fatal("Сервер остановлен принудительно:", err)
+		logger.Fatal("Принудительная остановка сервера", zap.Error(err))
 	}
-
-	log.Println("Сервер успешно остановлен")
+	logger.Info("Сервер остановлен")
 }
